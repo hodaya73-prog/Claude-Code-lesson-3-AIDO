@@ -4,7 +4,7 @@ StudyPlanner: a dark-mode Hebrew/English student dashboard. Plain HTML/CSS/JS, n
 
 **Read first, in this order**
 
-1. [`SPEC.md`](SPEC.md) — what the product does, and the decision log (D1–D28). A decision that is not there was not made.
+1. [`SPEC.md`](SPEC.md) — what the product does, and the decision log (D1–D29). A decision that is not there was not made.
 2. [`architecture.md`](architecture.md) — how it is built, where each piece runs, the limits it lives with.
 3. [`Practice.md`](Practice.md) — how we work (Hebrew): branches, pull requests, the test gate, what never goes into Git.
 4. [`tests/README.md`](tests/README.md) and [`evals/README.md`](evals/README.md) — what proves nothing broke.

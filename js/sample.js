@@ -67,8 +67,9 @@
       const startsAt = L.parseYmd(date);
       const [h, m] = time.split(':').map(Number);
       startsAt.setHours(h, m, 0, 0);
+      // no date in the id: study time is saved per test id (D29), so it must not change from day to day
       return {
-        id: 'sample:' + key + ':' + date, source: 'sample', subject: n[key], title, type, date, time, startsAt,
+        id: 'sample:' + key + ':' + type, source: 'sample', subject: n[key], title, type, date, time, startsAt,
         weight, difficulty, topics: topics || [], notes: '',
       };
     };

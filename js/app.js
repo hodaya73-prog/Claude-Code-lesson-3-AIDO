@@ -235,6 +235,9 @@
       : `<bdi>${esc(subject)}</bdi> — <bdi>${esc(text)}</bdi>`;
   }
 
+  // plain-text name of one test, telling apart two tests of the same subject by title and date
+  const testName = (e) => (SH.norm(e.title).includes(SH.norm(e.subject)) ? e.title : e.subject + ' — ' + e.title) + ' · ' + fmtDate(e.startsAt);
+
   // "1 grade" / "2 grades" / Hebrew "ציון אחד" / "שני ציונים" / "3 ציונים"
   const countText = (n, key) => (n === 1 ? t(key + 'One') : n === 2 && state.lang === 'he' ? t(key + 'Two') : t(key, { n }));
 
@@ -348,7 +351,7 @@
           <div class="stat"><b>${esc(dur(r.needed))}</b><span>${esc(t('timeNeeded'))}</span></div>
           <div class="stat"><b>${esc(dur(r.logged))}</b><span>${esc(t('timeLogged'))}</span></div>
         </div>
-        <div class="row"><button class="btn btn-primary btn-block" data-action="timer" data-subject="${esc(e.subject)}">${esc(t('startStudying'))}</button>
+        <div class="row"><button class="btn btn-primary btn-block" data-action="timer" data-id="${esc(e.id)}">${esc(t('startStudying'))}</button>
           ${e.source === 'local' ? `<button class="btn btn-danger" style="flex:0 0 auto" data-action="delLocal" data-id="${esc(e.id)}">${esc(t('delete'))}</button>` : ''}</div>
         ${later ? `<div class="later"><div class="later-title">${esc(t('later'))}</div><div class="later-row">${later}</div></div>` : ''}
       </article>`;
@@ -496,14 +499,16 @@
     const cd = L.countdown(e, n);
     const r = past ? null : L.readiness(e, c, n);
     const icon = r ? { ontrack: '✓', tight: '◐', boost: '↑' }[r.status] : '';
-    const meta = [typeName(e.type) + (e.moed === 'B' ? ' · ' + t('moedB') : ''), fmtDate(e.startsAt, true), e.noTime ? '' : fmtTime(e.startsAt), lessonSlot(e)]
+    const studied = L.loggedMinutes(e, c.sessions); // this test only
+    const meta = [typeName(e.type) + (e.moed === 'B' ? ' · ' + t('moedB') : ''), fmtDate(e.startsAt, true), e.noTime ? '' : fmtTime(e.startsAt), lessonSlot(e), past && !studied ? '' : t('exStudied', { t: dur(studied) })]
       .filter(Boolean)
       .map((x) => `<span>${esc(x)}</span>`)
       .join('');
     const side = past
       ? `<span class="tag">${esc(t('exDone'))}</span>`
       : `<span class="cdchip" data-level="${cd.level}">${esc(when(e))}</span>
-         <span class="badge sm ${r.status}"><span aria-hidden="true">${icon}</span>${esc(t(r.status))}</span>`;
+         <span class="badge sm ${r.status}"><span aria-hidden="true">${icon}</span>${esc(t(r.status))}</span>
+         <button class="btn ex-study" data-action="timer" data-id="${esc(e.id)}">${esc(t('startStudying'))}</button>`;
     return `<li class="exrow${past ? ' done' : ''}">
       <span class="bar" style="background:${color(e.subject)}"></span>
       <div class="ex-main"><div class="ex-title">${label(e.subject, e.title)}</div>
@@ -540,7 +545,7 @@
           </select></label></div>
       ${body}`;
     if (fa) {
-      const sel = fa.dataset.filter ? `[data-filter="${fa.dataset.filter}"]` : fa.id ? '#' + fa.id : null;
+      const sel = fa.dataset.filter ? `[data-filter="${fa.dataset.filter}"]` : fa.id ? '#' + fa.id : fa.dataset.action === 'timer' ? `[data-action="timer"][data-id="${CSS.escape(fa.dataset.id)}"]` : null;
       const again = sel && el.querySelector(sel);
       if (again) again.focus();
     }
@@ -688,8 +693,8 @@
 
   // ---------- sessions & tasks ----------
   const saveSessions = () => store.set('sessions', state.sessions);
-  function addSession(subject, minutes, taskId) {
-    state.sessions.push({ id: 's' + Date.now() + Math.random().toString(36).slice(2, 6), date: L.ymd(now()), subject, minutes, taskId: taskId || null });
+  function addSession(subject, minutes, taskId, examId) {
+    state.sessions.push({ id: 's' + Date.now() + Math.random().toString(36).slice(2, 6), date: L.ymd(now()), subject, minutes, taskId: taskId || null, examId: examId || null });
     saveSessions();
   }
 
@@ -709,7 +714,7 @@
     const task = todayMission().find((m) => m.id === id) || customTasks().find((m) => m.id === id);
     if (checked) {
       done.add(id);
-      if (task) addSession(task.subject || '', task.minutes, id);
+      if (task) addSession(task.subject || '', task.minutes, id, task.examId);
     } else {
       done.delete(id);
       state.sessions = state.sessions.filter((s) => !(s.taskId === id && s.date === key));
@@ -744,11 +749,14 @@
 
   // a task for today: what to do, optional subject, minutes
   function openTaskForm() {
+    const tests = L.upcoming(allExams(), now());
     $('#dlgAdd').innerHTML = `<form method="dialog" class="dlg-body" id="formTask">
       <h2>${esc(t('addTask'))}</h2>
       <div class="field"><label for="tTitle">${esc(t('fTaskTitle'))}</label><input id="tTitle" maxlength="80" autocomplete="off" required></div>
       <div class="row"><div class="field"><label for="tSubject">${esc(t('fSubjectOpt'))}</label><input id="tSubject" list="dlSubjects" maxlength="60" autocomplete="off"></div>
         <div class="field"><label for="tMinutes">${esc(t('fMinutes'))}</label><input id="tMinutes" type="number" min="5" max="240" step="5" value="30" required></div></div>${subjectList()}
+      <div class="field"><label for="tExam">${esc(t('fForTest'))}</label>
+        <select id="tExam"><option value="">${esc(t('forNoTest'))}</option>${tests.map((x) => `<option value="${esc(x.id)}">${esc(testName(x))}</option>`).join('')}</select></div>
       <div id="tMsg"></div>
       <div class="actions"><button type="button" class="btn" data-action="closeDlg">${esc(t('cancel'))}</button>
         <button type="submit" class="btn btn-primary">${esc(t('save'))}</button></div></form>`;
@@ -763,7 +771,8 @@
       };
       if (!title) return fail('needTitle');
       if (!isFinite(minutes) || minutes < 5 || minutes > 240) return fail('badMinutes');
-      state.manualTasks.push({ id: 'mt' + Date.now(), date: L.ymd(now()), title, subject: $('#tSubject').value.trim(), minutes });
+      const exam = tests.find((x) => x.id === $('#tExam').value);
+      state.manualTasks.push({ id: 'mt' + Date.now(), date: L.ymd(now()), title, subject: $('#tSubject').value.trim() || (exam ? exam.subject : ''), minutes, examId: exam ? exam.id : null });
       store.set('manualTasks', state.manualTasks);
       $('#dlgAdd').close();
       render();
@@ -940,11 +949,13 @@
 
   // focus timer (25 min); SPEC S8
   let timer = null;
-  function openTimer(subject) {
+  function openTimer(examId) {
+    const exam = allExams().find((x) => x.id === examId);
+    if (!exam) return;
     if (timer) clearInterval(timer.id);
-    timer = { subject, total: 25 * 60, left: 25 * 60, running: false, id: null };
+    timer = { subject: exam.subject, examId, total: 25 * 60, left: 25 * 60, running: false, id: null };
     $('#dlgTimer').innerHTML = `<div class="dlg-body">
-      <h2>${esc(t('focus'))}</h2><p class="muted">${esc(t('focusFor', { s: subject }))}</p>
+      <h2>${esc(t('focus'))}</h2><p class="muted">${esc(t('focusFor', { s: testName(exam) }))}</p>
       <div class="timer-face" id="timerFace" role="timer">25:00</div>
       <div class="actions"><button class="btn" data-action="closeTimer">${esc(t('cancel'))}</button>
         <button class="btn" id="btnPause" data-action="timerToggle">${esc(t('startTimer'))}</button>
@@ -975,11 +986,11 @@
     if (!timer) return;
     clearInterval(timer.id);
     const minutes = Math.round((timer.total - timer.left) / 60);
-    const subject = timer.subject;
+    const { subject, examId } = timer;
     timer = null;
     $('#dlgTimer').close();
     if (minutes >= 1) {
-      addSession(subject, minutes, null);
+      addSession(subject, minutes, null, examId);
       toast(t('logged', { m: minutes }));
       render();
     }
@@ -1280,7 +1291,7 @@
     else if (a === 'banner') {
       state.bannerCollapsed = !state.bannerCollapsed;
       renderBanner();
-    } else if (a === 'timer') openTimer(el.dataset.subject);
+    } else if (a === 'timer') openTimer(el.dataset.id);
     else if (a === 'timerToggle') timerToggle();
     else if (a === 'timerFinish') timerFinish();
     else if (a === 'closeTimer') closeTimer();

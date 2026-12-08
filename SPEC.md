@@ -149,7 +149,7 @@ Priority key used in this document: **P0** = must be in v1, **P1** = should be i
 
 #### F8. Study session logging (P0)
 - Start/stop a timer or add a manual entry (subject, topic, duration).
-- Logged time feeds the readiness calculation, the streak and the weekly goal.
+- Logged time feeds the readiness calculation, the streak and the weekly goal. For readiness it counts **only toward the test it was logged for** (D29); the streak and the weekly goal count all of it.
 
 #### F8.1. Grades & averages (P0)
 - Grades are loaded from the **Grades** tab (subject, grade, date, weight, title/type).
@@ -579,6 +579,7 @@ Manual `AvailabilitySlot` entries (`source = "manual"`) override the derived win
 
 ### 9.3 Readiness
 ```
+logged          = minutes logged for this test only (D29)
 remainingNeeded = max(0, needed − logged)
 ratio           = available / remainingNeeded      (∞ if remainingNeeded = 0)
 
@@ -819,6 +820,7 @@ Status legend: **Decided** = approved by the product owner; **Deferred** = consc
 | D26 | Technology stack as built | **Plain HTML/CSS/JS with no build step**, replacing the React + TypeScript + Vite + Tailwind + IndexedDB proposal in §10. State lives in `localStorage`. | Decided | Node was not installed on the development machine, the app is small, and a static folder can be hosted anywhere. Revisit if `app.js` passes ~2 000 lines or a second developer joins. | §10, `architecture.md` |
 | D27 | How tests run | Tests run in a **headless browser** (Chrome/Edge), not in Node: one harness under `tests/` serves the laptop, the git pre-push hook and CI. | Decided | The code reads `window`/`document`, and the contrast and phone-layout checks need a real engine. | `tests/`, `Practice.md` |
 | D28 | Change gate and board | `master` accepts changes **only through a pull request with green tests**. Work is tracked as GitHub issues with status/priority labels and one milestone per roadmap step (M1–M6). | Decided | Product owner's choice: a change to `master` is what students get, so nothing unchecked may land there. | `Practice.md`, `.github/` |
+| D29 | Whose study time is it? | **Each test has its own study time.** A new test starts at zero, even next to another test of the same subject. The timer is started from a specific test, a Mission task counts for its test, and an own task counts for a test only if one is chosen. Time saved earlier without a test counts toward the streak and weekly goal only. | Decided | Product owner request: studying for one test must not count for another. | F8, §9.3 |
 | D19 | Google access scope | **`spreadsheets.readonly` from the start** (sign in with Google, paste the sheet link/ID). No Picker/`drive.file` spike. **Start Google OAuth app verification early** (consent screen, privacy policy). | Decided | Product owner's choice: simplest sign-in flow; accepts verification lead time (§10.1, §11). | §10.1, §11, F0, §12 |
 | D13 | How much on the main dashboard? | **Minimal:** 3 main widgets (next test hero + countdown, today's schedule, Today's Mission) + 7-day banner; other widgets move to their own pages. | Decided | Answered by the product owner; keeps the phone view calm. | §4 |
 | D14 | Dashboard by age/level | **Simple mode for grades 7–9**, full mode from grade 10. Simple mode hides the bagrut tracker, predicted final grade, readiness score and what-if slider; grade insights otherwise stay the same. | Decided | Answered by the product owner. | §4.2 |

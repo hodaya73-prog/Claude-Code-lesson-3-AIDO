@@ -74,8 +74,11 @@
     return total;
   }
 
+  // Study time belongs to one test (SPEC D29): a new test starts at zero, also next to another test of the same subject.
+  // Mission sessions saved before sessions carried examId still name their test in taskId ("<examId>|<topic>").
   function loggedMinutes(exam, sessions) {
-    return sessions.filter((s) => s.subject === exam.subject).reduce((sum, s) => sum + s.minutes, 0);
+    const isFor = (s) => (s.examId ? s.examId === exam.id : String(s.taskId || '').startsWith(exam.id + '|'));
+    return sessions.filter(isFor).reduce((sum, s) => sum + s.minutes, 0);
   }
 
   function readiness(exam, ctx, now) {

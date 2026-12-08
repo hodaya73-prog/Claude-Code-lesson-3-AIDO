@@ -86,7 +86,7 @@ storage can be blocked):
 | `calendar`, `gradesSrc`, `airtableSrc` | Source links and chosen tab. **`airtableSrc` also holds the student's Airtable token.** | **Yes (token)** |
 | `calendarRows`, `gradesRows`, `airtableRows`, `lastSync` | Last successful download of each source | Grades are personal |
 | `manualGrades`, `manualLessons`, `manualTasks`, `localExams` | Hand-entered data | Personal |
-| `sessions`, `done`, `mission`, `confidence` | Study log, ticked tasks, today's chosen tasks | Personal |
+| `sessions`, `done`, `mission`, `confidence` | Study log (each entry names its test, D29), ticked tasks, today's chosen tasks | Personal |
 | `calFilter`, `lang` | Preferences | No |
 | `apifyToken`, `apifyVideos` | The student's Apify token and the last 12 searches | **Yes (token)** |
 
