@@ -34,7 +34,7 @@ Or open <http://localhost:5173/tests/> and <http://localhost:5173/evals/> yourse
 - **Header:** overall-average chip (opens the grades list), sync status + refresh, Google Sheet connection, HE/EN toggle
   (RTL flips automatically; Hebrew date shown by default in Hebrew).
 - **Quick add "+":** local tests, hand-entered grades and a hand-entered timetable — saved on the device only and never written to a sheet.
-- **Focus timer:** 25-minute session that logs study time (feeds readiness, streak and weekly goal).
+- **Focus timer:** 25-minute session started from a specific test (next-test card or tests screen). The time counts toward that test's readiness only, and toward the streak and weekly goal.
 - **Tests screen (SPEC §4.1.5, `#exams`):** every test as a row — subject colour, type, date and time, lesson period, a countdown, the readiness badge and its source (school calendar / local / sample). Filter chips with counts (All · This week · This month · Bagrut · Done — "week" is Sunday–Saturday, "done" are tests that already passed), sort by date or subject, and a button to add a local test. Local tests can be deleted from the list. Reached from the header; the other screens are the dashboard and the study videos.
 - **Sample data** is built relative to today, so the dashboard always looks alive.
 

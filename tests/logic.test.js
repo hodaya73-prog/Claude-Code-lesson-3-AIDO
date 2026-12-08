@@ -40,7 +40,17 @@
     check('heavy exam with 3 days needs a boost', rh.status, 'boost');
     check('boost = ceil((749-540)/3 /5)*5 = 70', rh.extraPerDay, 70);
     check('boost suggests minutes per day (multiple of 5)', rh.extraPerDay % 5, 0);
-    check('logged minutes reduce remaining', L.readiness(e5, { ...ctx, sessions: [{ subject: 'Math', minutes: 60, date: '2026-09-21' }] }, monday).remaining, 158 - 60);
+    const study = (over) => ({ subject: 'Math', minutes: 60, date: '2026-09-21', ...over });
+    check('logged minutes reduce remaining', L.readiness(e5, { ...ctx, sessions: [study({ examId: e5.id })] }, monday).remaining, 158 - 60);
+
+    // study time belongs to one test (D29), never to every test of the subject
+    const e2 = mkExam('2026-10-10'); // same subject as e5
+    const both = [study({ examId: e5.id }), study({ examId: e5.id, minutes: 15 }), study({ examId: e2.id, minutes: 25 })];
+    check('each test counts its own study time', [L.loggedMinutes(e5, both), L.loggedMinutes(e2, both)], [75, 25]);
+    check('a new test of the same subject starts at zero', L.loggedMinutes(mkExam('2026-11-01'), both), 0);
+    check('study time saved without a test counts for none', L.loggedMinutes(e5, [study(), study({ taskId: 'mt1' })]), 0);
+    // sessions saved before D29: a Mission task id already names its test ("<examId>|<topic>")
+    check('older Mission sessions stay with their test', [L.loggedMinutes(e5, [study({ taskId: e5.id + '|Algebra' })]), L.loggedMinutes(e2, [study({ taskId: e5.id + '|Algebra' })])], [60, 0]);
 
     // countdown levels §6.4
     const cd = (ms) => L.countdown({ startsAt: new Date(monday.getTime() + ms) }, monday).level;

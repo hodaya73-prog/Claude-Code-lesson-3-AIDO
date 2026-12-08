@@ -11,7 +11,7 @@
 | ענף ראשי | `master` — **מוגן**: משנים אותו רק דרך Pull Request שבו הבדיקה `tests` ירוקה |
 | טכנולוגיה | HTML + CSS + JavaScript רגיל, בלי Node ובלי שלב build (החלטה D26) |
 | אתר חי | https://hodaya73-prog.github.io/Claude-Code-lesson-3-AIDO/ — מתעדכן אחרי מיזוג ל-`master` |
-| מסמכי הפרויקט | [`SPEC.md`](SPEC.md) (מפרט + יומן החלטות D1–D28), [`architecture.md`](architecture.md), [`README.md`](README.md), [`CLAUDE.md`](CLAUDE.md) (מה Claude קורא לפני שהוא כותב), [`tests/README.md`](tests/README.md), [`evals/README.md`](evals/README.md) |
+| מסמכי הפרויקט | [`SPEC.md`](SPEC.md) (מפרט + יומן החלטות D1–D29), [`architecture.md`](architecture.md), [`README.md`](README.md), [`CLAUDE.md`](CLAUDE.md) (מה Claude קורא לפני שהוא כותב), [`tests/README.md`](tests/README.md), [`evals/README.md`](evals/README.md) |
 
 ## 2. כלל הזהב: שום דבר לא נכנס ל-`master` בלי שער
 
